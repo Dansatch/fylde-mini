@@ -52,4 +52,19 @@ describe("API", () => {
     );
     expect(res.status).toBe(400);
   });
+
+  it("does not show another customer's order", async () => {
+    const created = await post(
+      "/orders",
+      { lines: [{ productId: 1, quantity: 1 }] },
+      { "x-user-id": "u_alice" },
+    );
+    const { data: order } = (await created.json()) as { data: { id: number } };
+
+    const res = await app.request(`/orders/${order.id}`, {
+      headers: { "x-user-id": "u_bob" },
+    });
+
+    expect(res.status).toBe(404);
+  });
 });
