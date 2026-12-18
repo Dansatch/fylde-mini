@@ -4,7 +4,11 @@ import { resetDb } from "../src/db";
 
 beforeEach(() => resetDb());
 
-const post = (path: string, body: unknown, headers: Record<string, string> = {}) =>
+const post = (
+  path: string,
+  body: unknown,
+  headers: Record<string, string> = {},
+) =>
   app.request(path, {
     method: "POST",
     headers: { "content-type": "application/json", ...headers },
@@ -20,7 +24,9 @@ describe("API", () => {
   });
 
   it("refuses to place an order without a user", async () => {
-    const res = await post("/orders", { lines: [{ productId: 1, quantity: 1 }] });
+    const res = await post("/orders", {
+      lines: [{ productId: 1, quantity: 1 }],
+    });
     expect(res.status).toBe(401);
   });
 
@@ -31,7 +37,9 @@ describe("API", () => {
       { "x-user-id": "u_alice" },
     );
     expect(res.status).toBe(201);
-    const json = (await res.json()) as { data: { total: string; status: string } };
+    const json = (await res.json()) as {
+      data: { total: string; status: string };
+    };
     expect(json.data.status).toBe("pending");
     expect(json.data.total).toBe("153.99");
   });

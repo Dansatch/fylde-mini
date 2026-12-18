@@ -17,10 +17,38 @@ export { DELIVERY_FEE };
 
 export function resetDb(): void {
   db.products = [
-    { id: 1, name: "Weight loss pen 2.5mg", standardPrice: "149.00", lockPrice: "109.00", vatRate: 0, singlePen: true },
-    { id: 2, name: "Weight loss pen 5mg", standardPrice: "199.00", lockPrice: "159.00", vatRate: 0, singlePen: true },
-    { id: 3, name: "Vitamin D 1000IU (90 tablets)", standardPrice: "12.00", lockPrice: null, vatRate: 20, singlePen: false },
-    { id: 4, name: "Sharps bin", standardPrice: "3.50", lockPrice: null, vatRate: 20, singlePen: false },
+    {
+      id: 1,
+      name: "Weight loss pen 2.5mg",
+      standardPrice: "149.00",
+      lockPrice: "109.00",
+      vatRate: 0,
+      singlePen: true,
+    },
+    {
+      id: 2,
+      name: "Weight loss pen 5mg",
+      standardPrice: "199.00",
+      lockPrice: "159.00",
+      vatRate: 0,
+      singlePen: true,
+    },
+    {
+      id: 3,
+      name: "Vitamin D 1000IU (90 tablets)",
+      standardPrice: "12.00",
+      lockPrice: null,
+      vatRate: 20,
+      singlePen: false,
+    },
+    {
+      id: 4,
+      name: "Sharps bin",
+      standardPrice: "3.50",
+      lockPrice: null,
+      vatRate: 20,
+      singlePen: false,
+    },
   ];
   db.users = [
     { id: "u_alice", name: "Alice", credit: "0.00", referredBy: null },
