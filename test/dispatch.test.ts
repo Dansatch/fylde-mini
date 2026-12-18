@@ -39,5 +39,16 @@ describe("nextDispatchDate (Part 2)", () => {
       "2026-12-29",
     );
   });
-  // Add your own tests below (summer time, exactly 12:00, ...).
+  it("uses BST for the midday cutoff", () => {
+    // 11:30 UTC is 12:30 in the UK during summer.
+    expect(nextDispatchDate(new Date("2027-07-12T11:30:00Z"))).toBe(
+      "2027-07-13",
+    );
+  });
+
+  it("dispatches the next day when approved at exactly noon UK time", () => {
+    expect(nextDispatchDate(new Date("2027-01-11T12:00:00Z"))).toBe(
+      "2027-01-12",
+    );
+  });
 });
