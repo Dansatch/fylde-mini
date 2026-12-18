@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { app } from "../src/app";
-import { resetDb } from "../src/db";
+import { app, WEBHOOK_SECRET } from "../src/app";
+import { resetDb, db } from "../src/db";
 
 beforeEach(() => resetDb());
 
@@ -66,5 +66,46 @@ describe("API", () => {
     });
 
     expect(res.status).toBe(404);
+  });
+
+  it("awards referral credit only once when a paid webhook is retried", async () => {
+    const created = await post(
+      "/orders",
+      { lines: [{ productId: 1, quantity: 1 }] },
+      { "x-user-id": "u_bob" },
+    );
+    const { data: order } = (await created.json()) as { data: { id: number } };
+
+    const payment = {
+      orderId: order.id,
+      paymentId: "pay_1",
+      status: "paid",
+    };
+    const headers = { "x-webhook-secret": WEBHOOK_SECRET };
+
+    expect((await post("/webhooks/payment", payment, headers)).status).toBe(
+      200,
+    );
+    expect((await post("/webhooks/payment", payment, headers)).status).toBe(
+      200,
+    );
+    expect(db.users.find((u) => u.id === "u_alice")?.credit).toBe("5.00");
+  });
+
+  it("does not award referral credit for a later order", async () => {
+    const headers = { "x-user-id": "u_bob" };
+    const body = { lines: [{ productId: 1, quantity: 1 }] };
+
+    await post("/orders", body, headers);
+    const second = await post("/orders", body, headers);
+    const { data: order } = (await second.json()) as { data: { id: number } };
+
+    await post(
+      "/webhooks/payment",
+      { orderId: order.id, paymentId: "pay_2", status: "paid" },
+      { "x-webhook-secret": WEBHOOK_SECRET },
+    );
+
+    expect(db.users.find((u) => u.id === "u_alice")?.credit).toBe("0.00");
   });
 });
